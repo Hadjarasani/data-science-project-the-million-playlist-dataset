@@ -1,3 +1,147 @@
+# data-science-project-million-playlist-dataset
+# Million Playlist Dataset Analysis & Recommendation System
+
+## Overview
+This project explores Spotify’s Million Playlist Dataset (MPD), a large-scale dataset (~35GB) containing 1 million user-generated playlists.
+
+The objective is to design a **scalable data pipeline** and build a **music recommendation system** based on:
+- Track similarity
+- Playlist similarity
+- Playlist continuation (recommendation)
+
+This project combines **data engineering, large-scale processing, and machine learning concepts**.
+
+---
+
+## 📊 Dataset
+
+- 1,000,000 playlists
+- ~66 million track-playlist interactions
+- ~2.2 million unique tracks
+- ~295,000 artists
+- ~520,000 albums
+- JSON format (nested structure, 1000 files)
+
+### ⚠️ Challenges
+- Dataset too large for in-memory processing (35GB)
+- Nested JSON structure
+- High computational complexity (pairwise similarities)
+
+---
+
+## ⚙️ Tech Stack
+
+- **Python**
+- **Dask** → scalable & parallel computing
+- **Pandas / NumPy**
+- **Matplotlib / Seaborn**
+
+---
+
+## 🏗️ Data Engineering Pipeline
+
+To handle the dataset efficiently, we built a **scalable pipeline using Dask**:
+
+- Lazy loading of JSON files (`dask.delayed`)
+- Distributed processing with `Dask Bag`
+- Conversion to `Dask DataFrame`
+- Parallel computation across cores
+
+✅ Key advantages:
+- Out-of-memory computation
+- Parallel execution
+- Pandas-like interface
+
+---
+
+## 📈 Exploratory Data Analysis
+
+Key insights from the dataset:
+
+- Strong dominance of popular tracks (e.g. *HUMBLE.*, *One Dance*)
+- Highly skewed artist distribution (Drake dominates playlists)
+- Strong correlations:
+  - Tracks ↔ Playlist duration (0.98)
+  - Artists ↔ Albums (0.96)
+
+👉 Playlist popularity (followers) is **not correlated** with structural features.
+
+---
+
+## 🎯 Track Similarity (Collaborative Filtering)
+
+We compute similarity between tracks based on **co-occurrence in playlists**.
+
+### Method:
+- Represent each track as a set of playlists
+- Compute **cosine similarity**:
+similarity(A, B) = co-occurrence / sqrt(freq(A) * freq(B))
+
+
+### Implementation:
+- Sampled 1% of playlists (~10k)
+- Generated track pairs using `itertools.combinations`
+- Counted co-occurrences
+- Built similarity matrix
+
+---
+
+## 🎼 Playlist Similarity
+
+We measure similarity between playlists using **Jaccard similarity**:
+J(A, B) = |A ∩ B| / |A ∪ B|
+
+
+### Why Jaccard?
+- Handles variable playlist sizes
+- Captures overlap proportion
+
+### Result:
+- Identical playlists → score ≈ 1
+- Different playlists → score ≈ 0
+- Similar genres → medium scores (0.2–0.6)
+
+---
+
+## 🤖 Playlist Continuation (Recommendation System)
+
+We designed a **hybrid recommender system** combining:
+
+### 1. Collaborative Filtering (60%)
+- Find playlists similar to the seed playlist
+- Recommend tracks from those playlists
+
+### 2. Content-Based Filtering (40%)
+- Use track similarity
+- Recommend musically similar tracks
+
+### 🔥 Final Score
+- Normalize both scores
+- Combine into a weighted score
+
+---
+
+## 📏 Evaluation
+
+We evaluate the system using:
+
+- **Precision** → relevant recommendations
+- **Recall** → coverage of true tracks
+
+✅ Hybrid approach outperforms individual methods.
+
+---
+
+## 🚀 How to Run
+
+```bash
+git clone https://github.com/Hadjarasani/data-science-project-million-playlist-dataset.git
+cd data-science-project-million-playlist-dataset
+jupyter notebook
+
+
+
+
 # The Million Playlist Dataset
 (Documentation updated Aug 5, 2020)
 
